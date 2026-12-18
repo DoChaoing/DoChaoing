@@ -6,6 +6,12 @@
 
 ### Chao Lab / AI 系统故障实验
 
+**[02　工单已提交，Pulsar 消费者在 ACK 前退出](https://dochaoing.github.io/lab/pulsar-ack/)**
+
+用独立进程模拟消费者在提交和 ACK 之间崩溃，再让生产者补发同一操作。三组实验各收到了三次交付。按消息 ID 去重能挡住 Broker 重投，却会在应用补发时多建一张工单。
+
+[复现 Pulsar 实验](https://github.com/DoChaoing/chao-lab/tree/main/02-pulsar-ack) · [查看原始记录](https://github.com/DoChaoing/chao-lab/blob/main/02-pulsar-ack/results.json) · [配套阅读：Spring 事务与 Outbox](https://dochaoing.github.io/notes/spring-agent-outbox/)
+
 **[01　Agent 调工具超时了，工单到底建了几张？](https://dochaoing.github.io/lab/agent-retry/)**
 
 给建单服务制造一次提交后的响应丢失。让 Agent 换一个调用 ID 重试，再让用户主动建一张相同的工单。三次调用、两次真实意图，预期得到两张工单。
@@ -18,7 +24,7 @@
 
 在同一个 SQLite 事务内记录工单与操作 ID，可以同时避免重复执行和误吞新请求。外部服务不支持幂等时，这个保证就失效了。
 
-[查看实验代码与复现步骤 →](https://github.com/DoChaoing/chao-lab/tree/main/01-agent-retry)　·　[在线切换策略 →](https://dochaoing.github.io/#experiment)
+[查看实验代码与复现步骤 →](https://github.com/DoChaoing/chao-lab/tree/main/01-agent-retry)　·　[在线切换策略 →](https://dochaoing.github.io/#agent-retry)
 
 ### 工程笔记
 
