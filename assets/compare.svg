@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="168" role="img" aria-labelledby="title">
+  <title id="title">三次工具调用，两次用户确认。按调用 ID、请求参数、操作 ID 去重，最终分别建了三张、一张和两张工单。</title>
+  <defs>
+    <pattern id="ticks" width="6" height="16" patternUnits="userSpaceOnUse"><rect width="3" height="16" fill="white"/></pattern>
+    <mask id="bars" x="0" y="0" width="100%" height="100%"><rect width="100%" height="100%" fill="url(#ticks)"/></mask>
+  </defs>
+  <style>
+    text{font:14px "PingFang SC","Microsoft YaHei",sans-serif;fill:#d6d9dd}
+    .mono,.num{font:12px Menlo,Consolas,monospace;letter-spacing:.8px;fill:#a4a6af}
+    .num{font-size:18px;fill:#f5f6f8}
+    .ok{fill:#ff733e}
+    .result{fill:#afb1b7;font-size:13px}
+    .right{text-anchor:end}
+    .label{transform:translateX(20px)}
+    .count{transform:translateX(-94px)}
+    .status{transform:translateX(-20px)}
+    .mobile{display:none}
+    @media(max-width:610px){
+      .wide{display:none}.mobile{display:block}
+      .label{transform:translateX(10px)}.status{transform:translateX(-10px)}
+      .count{transform:translateX(-67px)}.num{font-size:15px}
+      text,.result{font-size:12px}.mono{font-size:10px}
+    }
+    @media(max-width:300px){.count{transform:translateX(-58px)}.num{font-size:13px}.status{transform:translateX(-6px)}.label{transform:translateX(6px)}}
+  </style>
+  <rect width="100%" height="100%" rx="8" fill="#0c0d0f"/>
+  <g class="label">
+    <path d="M0 25h5l3-6 5 12 3-9 3 3h6" stroke="#ff672d" stroke-width="2" fill="none"/>
+    <text class="mono ok" x="35" y="29">LAB 01</text>
+    <text class="mono wide" x="101" y="29">/  AGENT RELIABILITY</text>
+    <text y="67">按调用 ID</text>
+    <text y="105">按请求参数</text>
+    <text y="143" class="ok">按操作 ID</text>
+  </g>
+  <g class="wide" mask="url(#bars)">
+    <g fill="#2e3035">
+      <rect x="19%" y="54" width="58%" height="16"/>
+      <rect x="19%" y="92" width="58%" height="16"/>
+      <rect x="19%" y="130" width="58%" height="16"/>
+    </g>
+    <rect x="19%" y="54" width="58%" height="16" fill="#a9adb2"/>
+    <rect x="19%" y="92" width="19.33%" height="16" fill="#a9adb2"/>
+    <rect x="19%" y="130" width="38.67%" height="16" fill="#ff672d"/>
+  </g>
+  <g class="mobile" mask="url(#bars)">
+    <g fill="#2e3035">
+      <rect x="29%" y="54" width="35%" height="16"/>
+      <rect x="29%" y="92" width="35%" height="16"/>
+      <rect x="29%" y="130" width="35%" height="16"/>
+    </g>
+    <rect x="29%" y="54" width="35%" height="16" fill="#a9adb2"/>
+    <rect x="29%" y="92" width="11.67%" height="16" fill="#a9adb2"/>
+    <rect x="29%" y="130" width="23.33%" height="16" fill="#ff672d"/>
+  </g>
+  <g class="right count">
+    <text class="num" x="100%" y="68">3 张</text>
+    <text class="num" x="100%" y="106">1 张</text>
+    <text class="num ok" x="100%" y="144">2 张</text>
+  </g>
+  <g class="right status">
+    <text class="mono" x="100%" y="29">PYTHON · SQLITE</text>
+    <text class="result" x="100%" y="67">重复 1 张</text>
+    <text class="result" x="100%" y="105">漏掉 1 张</text>
+    <text class="ok" x="100%" y="143">符合预期</text>
+  </g>
+</svg>

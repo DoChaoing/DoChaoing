@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="30" viewBox="0 0 160 30">
+  <title>Agent Recovery</title>
+  <rect width="160" height="30" rx="5" fill="#17191c"/>
+  <text x="10" y="20" fill="#ff8550" font-family="Menlo,Consolas,monospace" font-size="14">Agent Recovery</text>
+  <path d="M140 19l8-8h-7m7 0v7" stroke="#ff8550" stroke-width="1.4" fill="none"/>
+</svg>
