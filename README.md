@@ -22,6 +22,6 @@
 
 ### 继续追踪这张工单
 
-<a href="https://github.com/DoChaoing/agent-recovery"><img src="assets/recovery.svg" alt="Agent Recovery 源码"></a>　工具提交后进程退出，重启时该不该再执行？4 个退出点，12 组实测。
+<a href="https://github.com/DoChaoing/agent-recovery"><img align="middle" src="assets/recovery.svg" alt="Agent Recovery 源码"></a>　工具提交后进程退出，重启时该不该再执行？4 个退出点，12 组实测。
 
-<a href="https://github.com/DoChaoing/chao-lab"><img src="assets/lab.svg" alt="Chao Lab 实验仓库"></a>　消费者在提交与 ACK 之间退出，从 9 条 Pulsar 交付记录区分重投与补发。
+<a href="https://github.com/DoChaoing/chao-lab"><img align="middle" src="assets/lab.svg" alt="Chao Lab 实验仓库"></a>　消费者提交后没来得及 ACK。用 9 条 Pulsar 交付记录区分重投与补发。
