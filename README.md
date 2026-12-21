@@ -1,4 +1,9 @@
-<a href="https://dochaoing.github.io/"><img width="100%" src="assets/chao-lab.png" alt="Chao Lab · 分布式系统与 AI 工程，访问技术博客"></a>
+<a href="https://dochaoing.github.io/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/chao-lab.png">
+    <img width="100%" src="assets/chao-lab.svg" alt="Chao Lab · 分布式系统与 AI 工程，访问技术博客">
+  </picture>
+</a>
 
 ### Agent 超时重试，工单建了几张？
 
