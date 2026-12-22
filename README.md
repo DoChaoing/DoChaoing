@@ -1,45 +1,58 @@
 <a href="https://dochaoing.github.io/">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/night.png">
-    <img width="100%" src="assets/night.svg" alt="Chao Lab · AI 系统工程：源码阅读、架构笔记、可复现实验">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/mason.png">
+    <img width="100%" src="assets/mason.svg" alt="Mason.Chen · Chao Lab · 从 Java 系统架构到 AI 系统工程">
   </picture>
 </a>
 
 <p align="center">
-  <a href="https://dochaoing.github.io/"><b>技术博客</b></a>　·　
-  <a href="https://dochaoing.github.io/lab/"><b>交互实验室</b></a>　·　
-  <a href="https://dochaoing.github.io/archives/"><b>全部文章</b></a>　·　
+  <a href="https://dochaoing.github.io/archives/"><b>技术文章</b></a>　·　
+  <a href="https://dochaoing.github.io/lab/"><b>在线实验</b></a>　·　
   <a href="https://dochaoing.github.io/subscribe/"><b>订阅更新</b></a>
 </p>
 
-### 四道题，动手试一试
+### Agent 崩溃后，该重试吗？
 
-<a href="https://dochaoing.github.io/agent/"><img align="middle" width="120" height="30" src="assets/track-agent.svg" alt="Agent · 智能体工程"></a>　[Agent 只走两步，为什么查了六次？](https://dochaoing.github.io/lab/agent-steps/#play)
+在 **[agent-recovery](https://github.com/DoChaoing/agent-recovery)** 里，我选了两个崩溃点：调用工具前和工单提交后。两份日志都停在 `dispatching`。
 
-<a href="https://dochaoing.github.io/systems/"><img align="middle" width="120" height="30" src="assets/track-systems.svg" alt="Systems · AI 系统架构"></a>　[应用只尝试四次，SDK 怎么发了十二次请求？](https://dochaoing.github.io/lab/retry-budget/#play)
+<a href="https://dochaoing.github.io/#agent-recovery"><img width="100%" height="124" src="assets/recovery-runs.svg" alt="切换故障点。调用前退出：重启时 0 张工单，无键重试和同键重试后均为 1 张。提交后退出：重启时 1 张，无键重试后 2 张，同键重试后 1 张。"></a>
 
-<a href="https://dochaoing.github.io/retrieval/"><img align="middle" width="120" height="30" src="assets/track-retrieval.svg" alt="Retrieval · 检索与知识工程"></a>　[检索命中率 100%，哪道题还缺一半证据？](https://dochaoing.github.io/lab/retrieval-evidence/#play)
+我用**业务操作号做幂等键**，让工单服务在同一事务里保存操作号和工单。沿用原号重试，没建就补建，建过就返回原单号。
 
-<a href="https://dochaoing.github.io/inference/"><img align="middle" width="120" height="30" src="assets/track-inference.svg" alt="Inference · 大模型推理"></a>　[留给 KV Cache 的 8 GiB 能撑几路对话？](https://dochaoing.github.io/lab/kv-budget/#play)
+[切换故障点](https://dochaoing.github.io/#agent-recovery) · [12 组原始记录](https://github.com/DoChaoing/agent-recovery/blob/main/results.json) · [实验报告](https://dochaoing.github.io/lab/agent-recovery/)
 
-### 开源项目
+### Pulsar 重投与应用补发
 
-**[agent-recovery](https://github.com/DoChaoing/agent-recovery)**　工具提交后，Agent 还没记下工单号就崩溃了。用两个 SQLite 库和 12 组进程退出记录，验证何时能安全重试。 [回放故障 →](https://dochaoing.github.io/#agent-recovery)
+在 **[chao-lab](https://github.com/DoChaoing/chao-lab)** 里，Pulsar 重投沿用原消息 ID，应用补发会换 ID。按消息 ID 去重，最终建了 **2 张**工单；按操作号去重，只有 **1 张**。
 
-**[chao-lab](https://github.com/DoChaoing/chao-lab)**　沿着一张工单追踪工具重试、Pulsar 重投和应用补发。对照 9 条真实交付记录，找出消息 ID 的去重边界。 [查看记录 →](https://dochaoing.github.io/lab/pulsar-ack/)
+[核对 9 次交付](https://dochaoing.github.io/lab/pulsar-ack/) · [Spring 事务与 Outbox](https://dochaoing.github.io/notes/spring-agent-outbox/)
 
 <details>
-<summary>一个反例：两张工单，为什么也可能做错了？</summary>
+<summary>建够了两张，为什么还会漏单？</summary>
 
 用户发起建单，第一次超时后系统自动重试，随后用户又明确要求再建一张。正确结果是两张。
 
-| 三次调用使用的操作号 | 收到的回复 | 实际结果 |
-| --- | --- | --- |
-| 1、1、2 | 超时、1、2 | 重试找回原单，新确认拿到新单 |
-| 1、2、2 | 超时、2、2 | 重试多建一张，新确认却被吞掉 |
+- 操作号 `1 → 1 → 2`，回复是 `超时 → 1 → 2`。重试找回原单，新确认拿到新单。
+- 操作号 `1 → 2 → 2`，回复是 `超时 → 2 → 2`。重试多建一张，新确认却被吞掉。
 
 两组的数据库行数完全相同。要发现这个错误，需要逐次核对操作号和返回的工单号。
 
 [源码](https://github.com/DoChaoing/chao-lab/blob/main/01-agent-retry/lab.py) · [回放四种去重策略](https://dochaoing.github.io/#agent-retry) · [完整实验](https://dochaoing.github.io/lab/agent-retry/)
 
 </details>
+
+### 在线实验：试着改一组参数
+
+<p align="center">
+  <a href="https://dochaoing.github.io/lab/agent-steps/#play"><img width="49%" height="88" src="assets/lab-agent.svg" alt="Agent：只走两步，为什么查了六次？"></a>
+  <a href="https://dochaoing.github.io/lab/retry-budget/#play"><img width="49%" height="88" src="assets/lab-systems.svg" alt="Systems：应用尝试四轮，SDK 怎么发出了十二次请求？"></a><br>
+  <a href="https://dochaoing.github.io/lab/retrieval-evidence/#play"><img width="49%" height="88" src="assets/lab-retrieval.svg" alt="Retrieval：检索全命中，为什么还缺一半证据？"></a>
+  <a href="https://dochaoing.github.io/lab/kv-budget/#play"><img width="49%" height="88" src="assets/lab-inference.svg" alt="Inference：留给 KV Cache 的 8 GiB 能撑几路对话？"></a>
+</p>
+
+<p align="center">
+  <a href="https://dochaoing.github.io/agent/">智能体</a> ·
+  <a href="https://dochaoing.github.io/systems/">系统架构</a> ·
+  <a href="https://dochaoing.github.io/retrieval/">检索</a> ·
+  <a href="https://dochaoing.github.io/inference/">推理</a>
+</p>
