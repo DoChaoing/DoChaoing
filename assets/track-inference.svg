@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="30">
+  <title>Inference</title>
+  <path d="M0 0H113L120 7V30H7L0 23Z" fill="#151129"/>
+  <g transform="translate(10 6) scale(.75)" stroke="#ff74b1" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/></g>
+  <text x="36" y="20" fill="#ff74b1" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="bold">Inference</text>
+</svg>

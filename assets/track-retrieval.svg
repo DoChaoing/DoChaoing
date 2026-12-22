@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="30">
+  <title>Retrieval</title>
+  <path d="M0 0H113L120 7V30H7L0 23Z" fill="#151129"/>
+  <g transform="translate(10 6) scale(.75)" stroke="#5df6fb" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></g>
+  <text x="36" y="20" fill="#5df6fb" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="bold">Retrieval</text>
+</svg>

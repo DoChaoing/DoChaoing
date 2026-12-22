@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="30">
+  <title>Agent</title>
+  <path d="M0 0H113L120 7V30H7L0 23Z" fill="#151129"/>
+  <g transform="translate(10 6) scale(.75)" stroke="#5df6fb" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v4m-2-4h4M4 10l3-3h10l3 3v9H4zM2 12v4m20-4v4M9 12v2m6-2v2"/></g>
+  <text x="36" y="20" fill="#5df6fb" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="bold">Agent</text>
+</svg>

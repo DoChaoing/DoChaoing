@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="30">
+  <title>Systems</title>
+  <path d="M0 0H113L120 7V30H7L0 23Z" fill="#151129"/>
+  <g transform="translate(10 6) scale(.75)" stroke="#ff74b1" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></g>
+  <text x="36" y="20" fill="#ff74b1" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="bold">Systems</text>
+</svg>
