@@ -69,6 +69,37 @@ def build_banner():
 </svg>"""
 
 
+def build_avatar():
+    # Leave enough space around the eyes and the earcup for GitHub's circular mask.
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+        width="1024" height="1024" viewBox="0 0 600 600">
+      <defs>
+        <linearGradient id="rim" x1="0" y1="0.6" x2="1" y2="0.4">
+          <stop stop-color="#35fbff"/><stop offset=".43" stop-color="#77f8ff"/>
+          <stop offset=".47" stop-color="#fcfaff"/><stop offset=".52" stop-color="#ff348d"/>
+          <stop offset="1" stop-color="#ff177f"/>
+        </linearGradient>
+        <linearGradient id="street" x1="0.3" y1="0" x2="0" y2=".8">
+          <stop stop-color="#0e0829"/><stop offset=".7" stop-color="#44148b"/>
+          <stop offset="1" stop-color="#ff0e88"/>
+        </linearGradient>
+        <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse">
+          <circle cx="5" cy="5" r="2" fill="#ff72f2"/>
+        </pattern>
+      </defs>
+      <rect width="600" height="600" fill="url(#street)"/>
+      <rect width="600" height="600" fill="url(#dots)" opacity=".42"/>
+      <g transform="skewX(-29)" fill="#25fcff">
+        <path d="M160 0h21v600h-21zM200 0h7v600h-7zM412 0h44v600h-44z"/>
+        <path fill="#ff288a" d="M240 0h60v600h-60zM326 0h15v600h-15z"/>
+      </g>
+      {embedded("rin", -42, 8, 942)}
+      <circle cx="300" cy="300" r="292" stroke="#0a091d" fill="none" stroke-width="17"/>
+      <circle cx="300" cy="300" r="292" fill="none" stroke="url(#rim)" stroke-width="9"
+              stroke-dasharray="580 11 19 11 19 11 752 11 19 11 19 11 360" transform="rotate(18 300 300)"/>
+    </svg>"""
+
+
 def write_track(name, paths, color):
     label = name.capitalize()
     (OUT / f"track-{name}.svg").write_text(f"""<svg xmlns="http://www.w3.org/2000/svg" width="120" height="30">
@@ -89,6 +120,11 @@ if __name__ == "__main__":
                                 device_scale_factor=1.5, reduced_motion="reduce")
         page.goto((OUT / "night.svg").as_uri())
         page.screenshot(path=OUT / "night.png", omit_background=True)
+        avatar = browser.new_page(viewport={"width":1024,"height":1024}, device_scale_factor=2)
+        avatar.set_content('<style>body{margin:0}</style>' + build_avatar())
+        Image.open(BytesIO(avatar.screenshot())).resize(
+            (1024, 1024), Image.Resampling.LANCZOS
+        ).save(OUT / "avatar.png", optimize=True)
         browser.close()
     cyan, pink = "#5df6fb", "#ff74b1"
     write_track("agent", '<path d="M12 3v4m-2-4h4M4 10l3-3h10l3 3v9H4zM2 12v4m20-4v4M9 12v2m6-2v2"/>', cyan)
