@@ -132,33 +132,28 @@ def build_avatar():
 
 
 def build_recovery():
-    """Each column is an independent run, starting at the same exit point."""
+    """Compare two retry policies for each possible state of a repair request."""
     data = json.loads((ROOT.parent / "agent-recovery/results.json").read_text())
     cells = []
-    for x, label in [(15, "退出点"), (39, "重启时"), (63, "无键重试"), (87, "同键重试")]:
+    for x, label in [(18, "助手退出时"), (50, "直接重试"), (82, "带原编号重试")]:
         cells.append(f'<svg x="{x}%" overflow="visible">{text(label, 0, 25, 15, "#cac5e5", center=True)}</svg>')
-    for key, title, y in [("dispatching", "调用前", 62), ("committed", "提交后", 104)]:
+    for key, title, before, y in [("dispatching", "请求未发出", 0, 62), ("committed", "工单已建好", 1, 104)]:
         blind, keyed = data[key]["blind"], data[key]["keyed"]
         assert blind["before"] == keyed["before"] == "dispatching"
-        assert blind["tickets_before"] == keyed["tickets_before"]
+        assert blind["tickets_before"] == keyed["tickets_before"] == before
         assert blind["exit"] == keyed["exit"]
-        exit_label = f'exit {blind["exit"]}'
-        cells.append(f'''<svg x="15%" overflow="visible">
-          <g class="id">{text(exit_label, -88, y, 13, "#b7acd7", "mono")}</g>
-          {text(title, 0, y, 17, WHITE, center=True)}</svg>''')
-        values = [blind["tickets_before"], blind["tickets_after"], keyed["tickets_after"]]
-        colors = ["#bcbacf", PINK if blind["tickets_after"] > 1 else WHITE, CYAN]
-        for x, val, color in zip([39, 63, 87], values, colors):
+        cells.append(f'<svg x="18%" overflow="visible">{text(title, 0, y, 16, WHITE, center=True)}</svg>')
+        for x, val, color in [(50, blind["tickets_after"], PINK if blind["tickets_after"] > 1 else WHITE),
+                              (82, keyed["tickets_after"], CYAN)]:
             bars = ''.join(f'<rect x="{8*i}" width="5" height="14" rx="1"/>' for i in range(val))
             cells.append(f'''<svg x="{x}%" overflow="visible">
               {text(f"{val} 张", 0, y, 19, color, center=True)}
               <g class="ticket" transform="translate(26 {y-13})" fill="{color}">{bars}</g></svg>''')
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="124">
-      <title>Agent Recovery · 两个退出点的工单数对比</title>
+      <title>同一次报修，助手重启后会留下几张工单？</title>
       <style>
-        .id,.ticket {{display:none}}
+        .ticket {{display:none}}
         @media(min-width:450px) {{.ticket {{display:inline}}}}
-        @media(min-width:660px) {{.id {{display:inline}}}}
         @media(prefers-reduced-motion:no-preference) {{
           .signal {{animation:scan 4.8s ease-in-out infinite}}
           @keyframes scan {{0%,15% {{transform:translateX(0);opacity:0}} 25%,55% {{opacity:1}} 70%,100% {{transform:translateX(78%);opacity:0}}}}
@@ -166,8 +161,8 @@ def build_recovery():
       </style>
       <linearGradient id="base" x2=".9" y2=".4"><stop stop-color="#191130"/><stop offset="1" stop-color="#0b0a1c"/></linearGradient>
       <rect width="100%" height="100%" fill="url(#base)" rx="5"/>
-      <rect x="51%" y="76" width="24%" height="41" fill="#ff277d" opacity=".1"/>
-      <rect x="75%" y="35" width="24%" height="82" fill="#41f5fb" opacity=".065"/>
+      <rect x="34%" y="76" width="32%" height="41" fill="#ff277d" opacity=".1"/>
+      <rect x="66%" y="35" width="33%" height="82" fill="#41f5fb" opacity=".065"/>
       <g stroke="#39304f"><line x1="1%" y1="35" x2="99%" y2="35"/><line x1="1%" y1="76" x2="99%" y2="76"/></g>
       <path d="M0 14V2H24" fill="none" stroke="{CYAN}" stroke-width="3"/>
       <rect class="signal" x="1%" y="34" width="18%" height="2" opacity="0" fill="{CYAN}"/>
@@ -220,16 +215,16 @@ if __name__ == "__main__":
         ).save(OUT / "avatar.png", optimize=True)
         browser.close()
     (OUT / "recovery-runs.svg").write_text(build_recovery() + "\n")
-    write_track("agent", "只走 2 步，怎么查了 6 次？", "2 步，6 次查询？",
+    write_track("agent", "只走 2 步，查了 6 次表？", "助手查几次表？",
                 '<path d="M14 4v9M14 9H3v4M14 9h11v4M60 4v9M60 9H49v4M60 9h11v4" stroke="#97a4bd" fill="none"/>'
                 + ''.join(f'<rect x="{x}" y="18" width="6" height="14"/>' for x in (0,11,22,46,57,68))
                 + '<circle cx="14" cy="3" r="4"/><circle cx="60" cy="3" r="4"/>', CYAN)
-    write_track("systems", "4 轮调用，12 次请求？", "4 轮 12 次请求？",
+    write_track("systems", "重试会发几次请求？", "重试发几次请求？",
                 ''.join(f'<rect x="{21*i}" y="{12*j}" width="16" height="8" rx="1.5" opacity="{1-j*.2}"/>'
                         for i in range(4) for j in range(3)), PINK)
-    write_track("retrieval", "检索命中却缺一半证据？", "命中却缺证据？",
+    write_track("retrieval", "搜到文档，证据就齐了？", "证据找全了吗？",
                 '<rect width="78" height="10"/><rect y="21" width="78" height="10" opacity=".2"/>'
                 '<rect y="21" width="39" height="10"/>', PINK)
-    write_track("inference", "8 GiB 能撑几路对话？", "8 GiB 撑几路？",
+    write_track("inference", "8 GiB 缓存够几路对话？", "能开几路对话？",
                 ''.join(f'<rect x="{10*i}" y="{j*18}" width="7" height="14" opacity="{1 if j or i<2 else .2}"/>'
                         for i in range(8) for j in range(2)), CYAN)
