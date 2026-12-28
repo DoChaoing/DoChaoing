@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["Pillow>=11", "playwright>=1.50", "fonttools>=4.55", "brotli>=1.1"]
 # ///
-"""Run uv run tools/profile.py with Chrome and sibling chaoblog and agent-recovery checkouts."""
+"""Run uv run tools/profile.py with Chrome and sibling chaoblog, ChaoInfer and agent-recovery checkouts."""
 from base64 import b64encode
 from functools import lru_cache
 from io import BytesIO
@@ -59,7 +59,7 @@ def build_banner():
     )
     background = b64encode(buf.getvalue()).decode()
     return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1120" height="368" viewBox="0 0 1120 368">
-  <title>Mason.Chen · Chao Lab · 分布式系统 / Agent 运行时 / 大模型推理</title>
+  <title>Mason.Chen · AI Systems Engineer · 分布式系统 / 大模型推理架构 / AI 基础设施</title>
   <style>
     .signal {{transform-origin:865px 148px; opacity:0}}
     @media (prefers-reduced-motion:no-preference) {{
@@ -93,7 +93,8 @@ def build_banner():
     <path d="M376 88h135" stroke="#5df6fb" opacity=".4"/>
     <path d="M500 83h11v10h-11Z" fill="#5df6fb"/>
     {embedded("wordmark", 51, 121, 468)}
-    {text("分布式系统  /  Agent 运行时  /  大模型推理", 57, 276, 28, WHITE, "angle", .65)}
+    {text("分布式系统  /  大模型推理架构  /  AI 基础设施", 57, 276, 26, WHITE, "angle", .45)}
+    {text("AI SYSTEMS ENGINEER", 59, 317, 17, CYAN, "grid", 2.8)}
     <path d="M0 362H174L170 368H0ZM183 362h9l-4 6h-9zm18 0h9l-4 6h-9z" fill="#ff2984"/>
     <path d="M856 362h10l-4 6h-10zm18 0h10l-4 6h-10zm18 0h238v6H888z" fill="#54f8ff"/>
   </g>
@@ -293,6 +294,53 @@ def build_attention(page):
 </svg>"""
 
 
+def build_infer(page):
+    source = (ROOT.parent / "ChaoInfer/sim.mjs").read_text()
+    data = page.evaluate("""async source => {
+        const {simulate}=await import(URL.createObjectURL(new Blob([source],{type:'text/javascript'})));
+        const run=simulate();
+        return [run.time,simulate({continuous:false}).time,[8,28,48,68].map(i=>[i,...run.frames[i].pages])];
+    }""", source)
+    current, baseline, frames = data
+    samples = []
+    for i, (step, *pages) in enumerate(frames):
+        assert len(pages) == 256
+        cells = []
+        for j, owner in enumerate(pages):
+            color = PINK if owner < 0 else "#382b56" if not owner else ("#29b8d5", CYAN, "#8988ff")[owner % 3]
+            cells.append(f'<path fill="{color}" d="M{j%16*10} {j//16*10}h8v8h-8z"/>')
+        samples.append(f'<g class="frame f{i}" style="animation-delay:{i*2-8}s">{"".join(cells)}'
+                       + text(f"STEP {step:03d} / KV",80,179,13,WHITE,"mono",1,True) + '</g>')
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="208">
+    <title>ChaoInfer · 24 个请求 · 固定批次 {baseline} 步，连续批处理 {current} 步（模拟）</title>
+    <style>
+      .copy{{transform:translate(30px,0)}} .grid{{transform:translate(-205px,15px)}}
+      .frame,.short{{opacity:0}} .f0{{opacity:1}}
+      @media(prefers-reduced-motion:no-preference){{
+        .frame{{animation:show 8s steps(1,end) infinite}}
+        @keyframes show{{0%{{opacity:1}}25%,100%{{opacity:0}}}}
+      }}
+      @media(max-width:600px){{.copy{{transform:translate(18px,14px) scale(.86)}} .grid{{transform:translate(-168px,30px) scale(.82)}}}}
+      @media(max-width:480px){{.long{{display:none}} .short{{opacity:1}} .grid{{transform:translate(-142px,38px) scale(.74)}}}}
+      @media(max-width:350px){{.copy{{transform:translate(12px,23px) scale(.76)}} .grid{{transform:translate(-115px,49px) scale(.61)}}}}
+      @media(max-width:295px){{.copy{{transform:translate(9px,33px) scale(.68)}} .grid{{transform:translate(-90px,60px) scale(.49)}}}}
+    </style>
+    <defs><linearGradient id="bg"><stop stop-color="#110c26"/><stop offset="1" stop-color="#25153e"/></linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle r="1" cx="1" cy="1" fill="#8773bd" opacity=".23"/></pattern></defs>
+    <rect width="100%" height="208" fill="url(#bg)"/><rect width="100%" height="208" fill="url(#dots)"/>
+    <path fill="{PINK}" d="M0 0h96l-4 4H0z"/>
+    <g class="copy">
+    {text("CHAO",0,40,22,CYAN,"grid",1.5)}{text("INFER",94,40,22,PINK,"grid",1.5)}
+    <g class="long">{text("大模型推理调度实验室",0,92,36,WHITE,"angle",.5)}
+    {text(f"固定批次 {baseline} 步  /  连续批处理 {current} 步",0,126,17,"#e0dafb","mono")}</g>
+    <g class="short">{text("推理调度实验室",0,91,30,WHITE,"angle")}
+    {text(f"模拟 {baseline} > {current} 步",0,125,18,WHITE,"mono")}</g>
+    <path fill="{CYAN}" d="M0 147H170l10 10v29H10L0 176Z"/>
+    {text("运行调度模拟",16,174,20,"#0c0921","angle",1)}
+    <path d="M151 172l11-11m-10 0h10v10" fill="none" stroke="#0c0921" stroke-width="2"/>
+    </g><svg x="100%" overflow="visible"><g class="grid">{''.join(samples)}</g></svg></svg>"""
+
+
 def write_track(name, label, result, chart, color):
     # GitHub scales the columns but keeps the SVG viewport 104px high.
     (OUT / f"lab-{name}.svg").write_text(f"""<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="104">
@@ -348,6 +396,7 @@ if __name__ == "__main__":
         page.goto((OUT / "mason.svg").as_uri())
         page.screenshot(path=OUT / "mason.png", omit_background=True)
         (OUT / "attention.svg").write_text(build_attention(browser.new_page()) + "\n")
+        (OUT / "infer.svg").write_text(build_infer(browser.new_page()) + "\n")
         avatar = browser.new_page(viewport={"width":1024,"height":1024}, device_scale_factor=2)
         avatar.set_content('<style>body{margin:0}</style>' + build_avatar())
         Image.open(BytesIO(avatar.screenshot())).resize(

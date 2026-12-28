@@ -1,11 +1,11 @@
 <a href="https://dochaoing.github.io/">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/mason.png">
-    <img width="100%" src="assets/mason.svg" alt="Mason.Chen · Chao Lab · 分布式系统 / Agent 运行时 / 大模型推理">
+    <img width="100%" src="assets/mason.svg" alt="Mason.Chen · AI Systems Engineer · 分布式系统 / 大模型推理架构 / AI 基础设施">
   </picture>
 </a>
 
-<a href="https://dochaoing.github.io/lab/attention/"><img width="100%" height="208" src="assets/attention.svg" alt="在浏览器运行 WebGPU 分块注意力内核：逐块计算在线 Softmax，用 CPU 双精度参考检查每个输出。"></a>
+<a href="https://dochaoing.github.io/ChaoInfer/"><img width="100%" height="208" src="assets/infer.svg" alt="ChaoInfer 推理调度模拟：24 个请求，固定批次 357 步，连续批处理 214 步。点击查看 KV 页和请求队列。"></a>
 
 <p align="center">
   <a href="https://dochaoing.github.io/lab/"><img width="23%" height="44" src="assets/nav-lab.svg" alt="在线实验"></a>
@@ -16,6 +16,8 @@
 
 ### 开源实现
 
+**[ChaoInfer](https://github.com/DoChaoing/ChaoInfer)**　还有并发名额，为什么请求仍在排队？[回放第 28 步](https://dochaoing.github.io/ChaoInfer/)，看 KV 分页、前缀复用和连续批处理如何影响首字延迟。
+
 **[Tiled Attention](https://github.com/DoChaoing/chaoblog/blob/develop/source/lab/files/attention/tiled.wgsl)**　每个工作组处理 16 行 Query，逐块读入 K、V。用 [CPU 参考实现](https://github.com/DoChaoing/chaoblog/blob/develop/source/lab/files/attention/core.js)逐项校验 GPU 输出。
 
 **[Agent Recovery](https://github.com/DoChaoing/agent-recovery)**　在工具提交前后强制结束进程。4 个故障点 × 3 种恢复策略，验证重放时的幂等性。
@@ -23,6 +25,8 @@
 **[Chao Lab](https://github.com/DoChaoing/chao-lab)**　在数据库提交后、消息确认前杀掉消费者。用 9 条 Apache Pulsar 交付记录，区分消息重投和业务补发。
 
 ### 交互实验
+
+<a href="https://dochaoing.github.io/lab/attention/"><img width="100%" height="208" src="assets/attention.svg" alt="在浏览器运行 WebGPU 分块注意力内核：逐块计算在线 Softmax，用 CPU 双精度参考检查每个输出。"></a>
 
 <p align="center">
   <a href="https://dochaoing.github.io/lab/agent-steps/#play"><img width="49%" height="104" src="assets/lab-agent.svg" alt="Agent 工具调用编排：smolagents 走 2 步，发起 6 次查询"></a>
