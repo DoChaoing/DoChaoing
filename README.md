@@ -1,30 +1,37 @@
 <a href="https://dochaoing.github.io/">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/mason.png">
-    <img width="100%" src="assets/mason.svg" alt="Mason.Chen · Chao Lab · 从 Java 系统架构到 AI 系统工程">
+    <img width="100%" src="assets/mason.svg" alt="Mason.Chen · Chao Lab · 分布式系统 / Agent 运行时 / 大模型推理">
   </picture>
 </a>
 
-我是 Mason，写了十年 Java。现在我用可复现的实验研究 **AI 应用的可靠性和推理成本**。
-
-[大模型选型图](https://dochaoing.github.io/notes/llm-comparison/) · [文章](https://dochaoing.github.io/archives/) · [在线实验](https://dochaoing.github.io/lab/) · [订阅](https://dochaoing.github.io/subscribe/)
-
-### 点开实验，改个参数看结果
+<a href="https://dochaoing.github.io/lab/attention/"><img width="100%" height="208" src="assets/attention.svg" alt="在浏览器运行 WebGPU 分块注意力内核：逐块计算在线 Softmax，用 CPU 双精度参考检查每个输出。"></a>
 
 <p align="center">
-  <a href="https://dochaoing.github.io/lab/agent-steps/#play"><img width="49%" height="88" src="assets/lab-agent.svg" alt="AI 助手只走两步，为什么查了六次表？"></a>
-  <a href="https://dochaoing.github.io/lab/retry-budget/#play"><img width="49%" height="88" src="assets/lab-systems.svg" alt="开启自动重试后，会发出多少次请求？"></a><br>
-  <a href="https://dochaoing.github.io/lab/retrieval-evidence/#play"><img width="49%" height="88" src="assets/lab-retrieval.svg" alt="搜到了相关文档，回答问题的证据就齐了吗？"></a>
-  <a href="https://dochaoing.github.io/lab/kv-budget/#play"><img width="49%" height="88" src="assets/lab-inference.svg" alt="8 GiB 缓存能同时支持几路对话？"></a>
+  <a href="https://dochaoing.github.io/lab/"><img width="23%" height="44" src="assets/nav-lab.svg" alt="在线实验"></a>
+  <a href="https://dochaoing.github.io/notes/llm-comparison/"><img width="23%" height="44" src="assets/nav-models.svg" alt="大模型选型图"></a>
+  <a href="https://dochaoing.github.io/archives/"><img width="23%" height="44" src="assets/nav-notes.svg" alt="技术笔记"></a>
+  <a href="https://dochaoing.github.io/subscribe/"><img width="23%" height="44" src="assets/nav-rss.svg" alt="订阅更新"></a>
+</p>
+
+### 开源实现
+
+**[Tiled Attention](https://github.com/DoChaoing/chaoblog/blob/develop/source/lab/files/attention/tiled.wgsl)**　每个工作组处理 16 行 Query，逐块读入 K、V。用 [CPU 参考实现](https://github.com/DoChaoing/chaoblog/blob/develop/source/lab/files/attention/core.js)逐项校验 GPU 输出。
+
+**[Agent Recovery](https://github.com/DoChaoing/agent-recovery)**　在工具提交前后强制结束进程。4 个故障点 × 3 种恢复策略，验证重放时的幂等性。
+
+**[Chao Lab](https://github.com/DoChaoing/chao-lab)**　在数据库提交后、消息确认前杀掉消费者。用 9 条 Apache Pulsar 交付记录，区分消息重投和业务补发。
+
+### 交互实验
+
+<p align="center">
+  <a href="https://dochaoing.github.io/lab/agent-steps/#play"><img width="49%" height="104" src="assets/lab-agent.svg" alt="Agent 工具调用编排：smolagents 走 2 步，发起 6 次查询"></a>
+  <a href="https://dochaoing.github.io/lab/retry-budget/#play"><img width="49%" height="104" src="assets/lab-systems.svg" alt="多层重试放大：持续模拟 429，4 轮业务尝试触发 12 次传输"></a><br>
+  <a href="https://dochaoing.github.io/lab/retrieval-evidence/#play"><img width="49%" height="104" src="assets/lab-retrieval.svg" alt="RAG 评测：Hit@2 命中，证据覆盖率只有 50%"></a>
+  <a href="https://dochaoing.github.io/lab/kv-budget/#play"><img width="49%" height="104" src="assets/lab-inference.svg" alt="GQA 显存预算：8 GiB KV Cache 理论上可容纳 8 路 8K 序列"></a>
 </p>
 
 专题：[智能体](https://dochaoing.github.io/agent/) · [系统架构](https://dochaoing.github.io/systems/) · [检索](https://dochaoing.github.io/retrieval/) · [推理](https://dochaoing.github.io/inference/)
-
-### 开源项目
-
-**[agent-recovery](https://github.com/DoChaoing/agent-recovery)**　AI 助手崩溃后，怎么继续完成任务，又避免重复操作？我用 12 组实验对比了三种恢复方式。
-
-**[chao-lab](https://github.com/DoChaoing/chao-lab)**　用 Python、SQLite 和 Apache Pulsar 复现请求超时、消息重复投递等故障。
 
 <details>
 <summary>只报修一次，怎么开了两张工单？</summary>

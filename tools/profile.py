@@ -59,7 +59,7 @@ def build_banner():
     )
     background = b64encode(buf.getvalue()).decode()
     return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1120" height="368" viewBox="0 0 1120 368">
-  <title>Mason.Chen · Chao Lab · 从 Java 系统架构到 AI 系统工程</title>
+  <title>Mason.Chen · Chao Lab · 分布式系统 / Agent 运行时 / 大模型推理</title>
   <style>
     .signal {{transform-origin:865px 148px; opacity:0}}
     @media (prefers-reduced-motion:no-preference) {{
@@ -93,7 +93,7 @@ def build_banner():
     <path d="M376 88h135" stroke="#5df6fb" opacity=".4"/>
     <path d="M500 83h11v10h-11Z" fill="#5df6fb"/>
     {embedded("wordmark", 51, 121, 468)}
-    {text("从 Java 系统架构到 AI 系统工程", 57, 279, 32, WHITE, "angle", 1.1)}
+    {text("分布式系统  /  Agent 运行时  /  大模型推理", 57, 276, 28, WHITE, "angle", .65)}
     <path d="M0 362H174L170 368H0ZM183 362h9l-4 6h-9zm18 0h9l-4 6h-9z" fill="#ff2984"/>
     <path d="M856 362h10l-4 6h-10zm18 0h10l-4 6h-10zm18 0h238v6H888z" fill="#54f8ff"/>
   </g>
@@ -170,31 +170,170 @@ def build_recovery():
     </svg>"""
 
 
-def write_track(name, label, short, chart, color):
-    # GitHub scales the columns but keeps the SVG viewport 88px high.
-    (OUT / f"lab-{name}.svg").write_text(f"""<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="88">
+def attention_maps(page):
+    """Use the lab's actual reference scores and four 16 x 16 blocks."""
+    page.add_script_tag(content=(ROOT.parent / "chaoblog/source/lab/files/attention/core.js").read_text())
+    return page.evaluate("""() => {
+      const a = Attention, n = 512;
+      const {scores} = a.dense(a.inputs(n),true);
+      const canvas = document.createElement('canvas');
+      function png(r, c, size) {
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(size,size);
+        for (let y = 0; y < size; ++y) for (let x = 0; x < size; ++x) {
+          const score = scores[(r+y)*n+c+x];
+          if (Number.isFinite(score)) image.data.set([...a.color(score),255],(y*size+x)*4);
+        }
+        ctx.putImageData(image,0,0);
+        if (size !== n) return canvas.toDataURL();
+        const small = document.createElement('canvas');
+        small.width = small.height = 320;
+        small.getContext('2d').drawImage(canvas,0,0,320,320);
+        return small.toDataURL();
+      }
+      const blocks = [[21,17],[21,13],[21,5],[21,9]];
+      return [png(0,0,n),blocks.map(([r,c]) => [r,c,png(r*16,c*16,16)])];
+    }""")
+
+
+def build_attention(page):
+    matrix, blocks = attention_maps(page)
+    frames = []
+    for i, (r, c, png) in enumerate(blocks):
+        x, y = 5*c, 5*r
+        frames.append(f"""<g class="sample s{i}" style="animation-delay:{i*2-8}s">
+          <path class="zoom" d="M{x+5} {y}L195 26M{x+5} {y+5}L195 138" stroke="#e4faff" stroke-opacity=".6" stroke-dasharray="3 3"/>
+          <rect x="{x-2}" y="{y-2}" width="9" height="9" fill="none" stroke="#07061d" stroke-width="4"/>
+          <rect x="{x-2}" y="{y-2}" width="9" height="9" fill="none" stroke="white" stroke-width="2"/>
+          <g class="zoom">
+            <image x="195" y="26" width="112" height="112" style="image-rendering:pixelated" xlink:href="{png}"/>
+            <rect x="195" y="26" width="112" height="112" fill="url(#tile)" stroke="{CYAN}"/>
+          </g>
+        </g>""")
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" height="208">
+  <title>WebGPU 分块注意力内核 · 点击运行在线 Softmax，并与 CPU 双精度计算对照</title>
+  <style>
+    .copy {{transform:translate(30px,0)}}
+    .diagram {{transform:translate(-345px,16px)}}
+    .sample,.short {{opacity:0}}
+    .s0 {{opacity:1}}
+    @media (prefers-reduced-motion:no-preference) {{
+      .sample {{animation:cycle 8s steps(1,end) infinite}}
+      @keyframes cycle {{0% {{opacity:1}} 25%,100% {{opacity:0}}}}
+    }}
+    @media(max-width:702px) {{
+      .diagram {{transform:translate(-279px,32px) scale(.8)}}
+      .copy {{transform:translate(22px,12px) scale(.88)}}
+    }}
+    @media(max-width:564px) {{
+      .zoom {{display:none}}
+      .diagram {{transform:translate(-168px,28px) scale(.86)}}
+      .copy {{transform:translate(20px,18px) scale(.82)}}
+    }}
+    @media(max-width:445px) {{
+      .diagram {{transform:translate(-137px,45px) scale(.73)}}
+      .copy {{transform:translate(16px,18px) scale(.83)}}
+      .long {{display:none}} .short {{opacity:1}}
+    }}
+    @media(max-width:330px) {{
+      .diagram {{transform:translate(-104px,58px) scale(.57)}}
+      .copy {{transform:translate(12px,29px) scale(.73)}}
+    }}
+    @media(max-width:273px) {{
+      .copy {{transform:translate(9px,34px) scale(.67)}}
+      .diagram {{transform:translate(-93px,67px) scale(.5)}}
+      .matrix-label {{display:none}}
+    }}
+    @media(max-width:225px) {{.diagram {{display:none}}}}
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1=".4" y2=".8"><stop stop-color="#100c24"/><stop offset="1" stop-color="#211338"/></linearGradient>
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="20" height="20"><circle cx="1" cy="1" r=".85" fill="#aa94f7" opacity=".24"/></pattern>
+    <pattern id="tile" x="195" y="26" patternUnits="userSpaceOnUse" width="7" height="7"><path d="M7 0H0V7" fill="none" stroke="#0a0816" stroke-width="2"/></pattern>
+    <pattern id="matrix" patternUnits="userSpaceOnUse" width="5" height="5"><path d="M5 0H0V5" fill="none" stroke="#0d0b28" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="100%" height="208" rx="5" fill="url(#bg)"/>
+  <rect width="100%" height="208" rx="5" fill="url(#grid)"/>
+  <path d="M0 0H92L89 4H0ZM98 0h9l-3 4h-9zm16 0h9l-3 4h-9z" fill="{PINK}"/>
+  <g class="copy">
+    <g stroke="{CYAN}" fill="none" stroke-width="1.6">
+      <rect x="1" y="25" width="16" height="16" rx="2"/><rect x="6" y="30" width="6" height="6"/>
+      <path d="M5 22v3m8-3v3m-8 16v3m8-3v3M-2 29h3m-3 8h3m16-8h3m-3 8h3"/>
+    </g>
+    {text("WEBGPU", 31, 39, 16, CYAN, "grid", 2)}
+    {text("/  WGSL", 154, 39, 15, PINK, "mono")}
+    <g class="long">
+      {text("分块注意力内核", -2, 94, 40, WHITE, "angle", 1)}
+      {text("Online Softmax  /  CPU 双精度校验", 0, 126, 16, "#ddd5fb", "mono")}
+    </g>
+    <g class="short">
+      {text("分块注意力内核", -1, 94, 33, WHITE, "angle", .4)}
+      {text("Online Softmax", 0, 126, 18, "#ddd5fb", "mono")}
+    </g>
+    <path d="M0 147H165L174 156V185H9L0 176Z" fill="{CYAN}"/>
+    <path d="M18 159v14l11-7Z" fill="#0b0c20"/>
+    {text("在浏览器运行", 42, 173, 19, "#0a0a20", "angle", 1)}
+    <path d="M148 171l10-10m-9 0h9v9" stroke="#0b0c20" stroke-width="1.9" fill="none"/>
+  </g>
+  <svg x="100%" overflow="visible">
+    <g class="diagram">
+      <rect width="160" height="160" fill="#130f29" stroke="#4a3871"/>
+      <image width="160" height="160" xlink:href="{matrix}"/>
+      <rect width="160" height="160" fill="url(#matrix)"/>
+      <g stroke="{CYAN}" stroke-width="2" fill="none"><path d="M-1 10V-1H10M150 161h11v-11"/></g>
+      <g class="matrix-label">{text("512 x 512", 80, 181, 13, WHITE, "mono", 1, True)}</g>
+      <g class="zoom">
+        {text("16 x 16", 251, 159, 13, CYAN, "mono", 1, True)}
+        {text("SCORE TILE", 251, 15, 11, "#e0ceff", "mono", 1.2, True)}
+      </g>
+      {''.join(frames)}
+    </g>
+  </svg>
+</svg>"""
+
+
+def write_track(name, label, result, chart, color):
+    # GitHub scales the columns but keeps the SVG viewport 104px high.
+    (OUT / f"lab-{name}.svg").write_text(f"""<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="104">
   <title>{name.capitalize()} · {label}</title>
   <style>
     .copy {{transform:translate(17px,0)}}
-    .short {{display:none}}
-    @media(max-width:365px) {{.long {{display:none}} .short {{display:inline}}}}
     @media(max-width:285px) {{.chart {{display:none}}}}
-    @media(max-width:185px) {{.copy {{transform:translate(10px,5px) scale(.85)}}}}
-    @media(max-width:145px) {{.copy {{transform:translate(8px,9px) scale(.76)}} .go {{display:none}}}}
-    @media(max-width:130px) {{.copy {{transform:translate(7px,11px) scale(.7)}}}}
+    @media(max-width:185px) {{.copy {{transform:translate(11px,6px) scale(.87)}}}}
+    @media(max-width:155px) {{.copy {{transform:translate(9px,11px) scale(.8)}} .go {{display:none}}}}
+    @media(max-width:132px) {{.copy {{transform:translate(7px,15px) scale(.72)}}}}
   </style>
   <linearGradient id="panel"><stop stop-color="#100c22"/><stop offset="1" stop-color="#1b1531"/></linearGradient>
   <rect width="100%" height="100%" rx="5" fill="url(#panel)"/>
   <path d="M0 0h40l-3 4H0zm45 0h6l-3 4h-6zm10 0h6l-3 4h-6z" fill="{color}"/>
   <g class="copy">
-    {text(name.upper(), 0, 31, 13, color, "grid", 1)}
-    <g class="long">{text(label, 0, 66, 22, WHITE, "angle", .55)}</g>
-    <g class="short">{text(short, 0, 66, 22, WHITE, "angle", .55)}</g>
+    {text(name.upper(), 0, 26, 12, color, "grid", 1)}
+    {text(label, 0, 60, 23, WHITE, "angle", .55)}
+    {text(result, 0, 87, 14, "#d4ccec", "mono")}
   </g>
   <svg x="100%" overflow="visible">
     <path class="go" d="M-23 24l10-10h-9m9 0v9" fill="none" stroke="{color}" stroke-width="1.7"/>
-    <g class="chart" transform="translate(-108 36)" fill="{color}">{chart}</g>
+    <g class="chart" transform="translate(-108 43)" fill="{color}">{chart}</g>
   </svg>
+</svg>
+""")
+
+
+def write_link(key, label, icon):
+    (OUT / f"nav-{key}.svg").write_text(f"""<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="44">
+  <title>{label}</title>
+  <style>
+    .nav {{transform:translate(-52px,0)}}
+    @media(max-width:125px) {{.nav {{transform:translate(-44px,4px) scale(.83)}}}}
+    @media(max-width:98px) {{.icon {{display:none}} .nav {{transform:translate(-29px,4px) scale(.8)}} .caption {{transform:translateX(-32px)}}}}
+    @media(max-width:70px) {{.nav {{transform:translate(-25px,6px) scale(.7)}}}}
+  </style>
+  <rect width="100%" height="44" rx="4" fill="#21183b"/>
+  <svg x="50%" overflow="visible"><g class="nav">
+    <g class="icon" fill="none" stroke="{CYAN if key != 'rss' else PINK}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 11)">{icon}</g>
+    <g class="caption">{text(label, 32, 29, 19, WHITE, "angle", 1)}</g>
+  </g></svg>
 </svg>
 """)
 
@@ -208,6 +347,7 @@ if __name__ == "__main__":
                                 device_scale_factor=1.5, reduced_motion="reduce")
         page.goto((OUT / "mason.svg").as_uri())
         page.screenshot(path=OUT / "mason.png", omit_background=True)
+        (OUT / "attention.svg").write_text(build_attention(browser.new_page()) + "\n")
         avatar = browser.new_page(viewport={"width":1024,"height":1024}, device_scale_factor=2)
         avatar.set_content('<style>body{margin:0}</style>' + build_avatar())
         Image.open(BytesIO(avatar.screenshot())).resize(
@@ -215,16 +355,20 @@ if __name__ == "__main__":
         ).save(OUT / "avatar.png", optimize=True)
         browser.close()
     (OUT / "recovery-runs.svg").write_text(build_recovery() + "\n")
-    write_track("agent", "只走 2 步，查了 6 次表？", "助手查几次表？",
+    write_track("agent", "工具调用编排", "2 步 / 6 次查询",
                 '<path d="M14 4v9M14 9H3v4M14 9h11v4M60 4v9M60 9H49v4M60 9h11v4" stroke="#97a4bd" fill="none"/>'
                 + ''.join(f'<rect x="{x}" y="18" width="6" height="14"/>' for x in (0,11,22,46,57,68))
                 + '<circle cx="14" cy="3" r="4"/><circle cx="60" cy="3" r="4"/>', CYAN)
-    write_track("systems", "重试会发几次请求？", "重试发几次请求？",
+    write_track("systems", "多层重试放大", "4 轮 / 12 次传输",
                 ''.join(f'<rect x="{21*i}" y="{12*j}" width="16" height="8" rx="1.5" opacity="{1-j*.2}"/>'
                         for i in range(4) for j in range(3)), PINK)
-    write_track("retrieval", "搜到文档，证据就齐了？", "证据找全了吗？",
+    write_track("retrieval", "RAG 检索评测", "命中 / 覆盖 50%",
                 '<rect width="78" height="10"/><rect y="21" width="78" height="10" opacity=".2"/>'
                 '<rect y="21" width="39" height="10"/>', PINK)
-    write_track("inference", "8 GiB 缓存够几路对话？", "能开几路对话？",
+    write_track("inference", "GQA 显存预算", "8 GiB / 8 路 8K",
                 ''.join(f'<rect x="{10*i}" y="{j*18}" width="7" height="14" opacity="{1 if j or i<2 else .2}"/>'
                         for i in range(8) for j in range(2)), CYAN)
+    write_link("lab", "在线实验", '<path d="M7 2h8M9 2v7L3 19q-1 2 2 2h12q3 0 2-2L13 9V2M6 14h10"/>')
+    write_link("models", "模型选型", '<path d="M11 2l10 5-10 5L1 7zM1 11l10 5 10-5M1 15l10 5 10-5"/>')
+    write_link("notes", "技术笔记", '<path d="M11 5Q6 2 1 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 1v15"/>')
+    write_link("rss", "订阅更新", '<path d="M3 3a16 16 0 0 1 16 16M3 9a10 10 0 0 1 10 10"/><circle cx="5" cy="17" r="2"/>')
