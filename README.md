@@ -5,7 +5,7 @@
   </picture>
 </a>
 
-<a href="https://dochaoing.github.io/ChaoInfer/"><img width="100%" height="208" src="assets/infer.svg" alt="ChaoInfer 推理调度模拟：24 个请求，固定批次 357 步，连续批处理 214 步。点击查看 KV 页和请求队列。"></a>
+<a href="https://dochaoing.github.io/ChaoInfer/"><img width="100%" height="208" src="assets/infer.svg" alt="ChaoInfer 推理调度模拟：每格 8 MiB，青色是请求私有页，粉色是前缀缓存，深紫色为空闲。点击追踪请求。"></a>
 
 <p align="center">
   <a href="https://dochaoing.github.io/lab/"><img width="23%" height="44" src="assets/nav-lab.svg" alt="在线实验"></a>
@@ -16,7 +16,9 @@
 
 ### 开源实现
 
-**[ChaoInfer](https://github.com/DoChaoing/ChaoInfer)**　还有并发名额，为什么请求仍在排队？[回放第 28 步](https://dochaoing.github.io/ChaoInfer/)，看 KV 分页、前缀复用和连续批处理如何影响首字延迟。
+**[ChaoInfer · Java 推理网关](https://github.com/DoChaoing/ChaoInfer/tree/main/gateway)**　[回放 288 次本机实测](https://dochaoing.github.io/ChaoInfer/#gateway)。队列缩短后，成功请求的首段文本 P95 从 221 降到 77 毫秒，[为什么一半请求没拿到回答？](https://dochaoing.github.io/lab/gateway-queue/)
+
+**[ChaoInfer · 显存模拟](https://github.com/DoChaoing/ChaoInfer)**　[第 28 步](https://dochaoing.github.io/ChaoInfer/)，还有一个并发名额，7 号请求却差 39 页显存。到[第 36 步](https://dochaoing.github.io/ChaoInfer/?step=36&cell=0&request=7)，它和 1 号请求共享了哪些页？
 
 **[Tiled Attention](https://github.com/DoChaoing/chaoblog/blob/develop/source/lab/files/attention/tiled.wgsl)**　每个工作组处理 16 行 Query，逐块读入 K、V。用 [CPU 参考实现](https://github.com/DoChaoing/chaoblog/blob/develop/source/lab/files/attention/core.js)逐项校验 GPU 输出。
 
